@@ -15,14 +15,25 @@ import { Select } from 'src/ui/select';
 import { Separator } from 'src/ui/separator';
 import { Text } from 'src/ui/text';
 
+import type { ArticleStateType, OptionType } from 'src/constants/articleProps';
+
 import styles from './ArticleParamsForm.module.scss';
 
 export const ArticleParamsForm = (): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [formState, setFormState] = useState<ArticleStateType>(defaultArticleState);
+
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleToggle = (): void => {
     setIsOpen((previousIsOpen) => !previousIsOpen);
+  };
+
+  const handleChange = (field: keyof ArticleStateType, option: OptionType): void => {
+    setFormState((previousState) => ({
+      ...previousState,
+      [field]: option,
+    }));
   };
 
   useEffect(() => {
@@ -50,6 +61,7 @@ export const ArticleParamsForm = (): React.JSX.Element => {
   return (
     <div ref={containerRef}>
       <ArrowButton isOpen={isOpen} onClick={handleToggle} />
+
       <aside
         className={clsx(styles.container, {
           [styles.container_open]: isOpen,
@@ -63,20 +75,23 @@ export const ArticleParamsForm = (): React.JSX.Element => {
           <Select
             title="Шрифт"
             options={fontFamilyOptions}
-            selected={defaultArticleState.fontFamilyOption}
+            selected={formState.fontFamilyOption}
+            onChange={(option): void => handleChange('fontFamilyOption', option)}
           />
 
           <RadioGroup
             name="fontSize"
             title="Размер шрифта"
             options={fontSizeOptions}
-            selected={defaultArticleState.fontSizeOption}
+            selected={formState.fontSizeOption}
+            onChange={(option): void => handleChange('fontSizeOption', option)}
           />
 
           <Select
             title="Цвет шрифта"
             options={fontColors}
-            selected={defaultArticleState.fontColor}
+            selected={formState.fontColor}
+            onChange={(option): void => handleChange('fontColor', option)}
           />
 
           <Separator />
@@ -84,13 +99,15 @@ export const ArticleParamsForm = (): React.JSX.Element => {
           <Select
             title="Цвет фона"
             options={backgroundColors}
-            selected={defaultArticleState.backgroundColor}
+            selected={formState.backgroundColor}
+            onChange={(option): void => handleChange('backgroundColor', option)}
           />
 
           <Select
             title="Ширина контента"
             options={contentWidthArr}
-            selected={defaultArticleState.contentWidth}
+            selected={formState.contentWidth}
+            onChange={(option): void => handleChange('contentWidth', option)}
           />
 
           <div className={styles.bottomContainer}>
