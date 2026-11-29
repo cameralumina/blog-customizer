@@ -15,11 +15,18 @@ import { Select } from 'src/ui/select';
 import { Separator } from 'src/ui/separator';
 import { Text } from 'src/ui/text';
 
+import type { FormEvent } from 'react';
 import type { ArticleStateType, OptionType } from 'src/constants/articleProps';
 
 import styles from './ArticleParamsForm.module.scss';
 
-export const ArticleParamsForm = (): React.JSX.Element => {
+type ArticleParamsFormProps = {
+  onApply: (state: ArticleStateType) => void;
+};
+
+export const ArticleParamsForm = ({
+  onApply,
+}: ArticleParamsFormProps): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [formState, setFormState] = useState<ArticleStateType>(defaultArticleState);
 
@@ -34,6 +41,17 @@ export const ArticleParamsForm = (): React.JSX.Element => {
       ...previousState,
       [field]: option,
     }));
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    onApply(formState);
+  };
+
+  const handleReset = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    setFormState(defaultArticleState);
+    onApply(defaultArticleState);
   };
 
   useEffect(() => {
@@ -51,10 +69,10 @@ export const ArticleParamsForm = (): React.JSX.Element => {
       }
     };
 
-    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('click', handleOutsideClick, true);
 
     return (): void => {
-      document.removeEventListener('click', handleOutsideClick);
+      document.removeEventListener('click', handleOutsideClick, true);
     };
   }, [isOpen]);
 
@@ -67,7 +85,7 @@ export const ArticleParamsForm = (): React.JSX.Element => {
           [styles.container_open]: isOpen,
         })}
       >
-        <form className={styles.form}>
+        <form className={styles.form} onSubmit={handleSubmit} onReset={handleReset}>
           <Text as="h2" size={31} weight={800} uppercase>
             Задайте параметры
           </Text>
